@@ -1,5 +1,24 @@
-# Architecture-Diagram
-How to design a high traffic and performant system
+# How to design a high traffic and performant system
+How do you ingest 1M+ monthly shipment data into 100M+ record database with zero data loss, even when downstream systems fail?
+
+Designing for scale is easy. Designing for failure is the real test.
+Here is high-level look at an event-driven architecture I designed using C#, Kafka, and SQL Server, built specifically for fault tolerance and high concurrency.
+
+Architectural Breakdown:
+Ingestion and Buffering (Kafka): Incoming payloads land in Kafka topic first. This decouples API producers from database workers, absorbing heavy traffic spikes.
+Circuit Breaker Protection: A circuit breaker monitors downstream health. If database spikes beyond safety threshold, the breaker open immediately to prevent resource exhaustion and cascading failures.
+Fault-Tolerance Retry Loop (DLQ): Transient errors: Retried automatically using an exponential backoff queue. Persistent Failures: Moved to a Dead Letter Queue (DLQ) with state preserved for root cause inspection, guaranteeing 0% data loss.
+Optimized Data Layer (SQL Server): Asynchronous workers consume messages in batches to execute bulk writes against 100M+ record tables, eliminating I/O lock contention.
+Telemetry and Monitoring: Real-time diagnostics track consumer group lag, circuit breaker state changes, and DLQ volume for proactive alerting.
+
+Key Results:
+Zero Data Loss: 100% message durability during downstream outage.
+Auto-Recovery: Self-healing transient errors without manual intervention.
+High Throughput: Eliminating database locks during peak traffic bursts.
+
+Takeaway: Resilient backend design isn’t about preventing failures, it’s about containing and recovering from them gracefully.
+
+
 ```mermaid
 graph LR
     %% Modern Enterprise Theme
